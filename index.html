@@ -91,7 +91,7 @@ async function loadMarket(){
    status.textContent="🟢 Binance Connected";
  }catch(error){
    status.textContent="🔴 Connection error";
-   document.getElementById("coinlist").innerHTML=
+   document.getElementById("coinlist").innerHTML =
 <tr><td colspan="5">Data load nahi hua. Internet/API check karein. ${error.message}</td></tr>;
  }
 }
