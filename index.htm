@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KK Trading Radar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#e8eefc;font-family:Arial,sans-serif;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+h1{color:#39e6a5;margin:5px 0}
+.sub{color:#9ba9c7}
+.status{background:#17233c;padding:10px 14px;border-radius:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.card{background:#151f35;padding:18px;border-radius:12px}
+.label{color:#9ba9c7;font-size:13px}
+.value{font-size:22px;font-weight:bold;margin-top:8px}
+button{background:#19c98a;color:#06150f;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;cursor:pointer}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:13px 10px;text-align:left;border-bottom:1px solid #26324b}
+th{color:#9ba9c7}
+.green{color:#39e6a5}.red{color:#ff647c}
+.tablebox{overflow-x:auto;background:#151f35;border-radius:12px;padding:12px}
+footer{color:#8997b3;font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>⚡ KK TRADING RADAR</h1>
+    <div class="sub">Binance USDT Spot Market Scanner</div>
+  </div>
+  <div class="status" id="status">Connecting to Binance...</div>
+</header>
+
+<div class="cards">
+  <div class="card"><div class="label">USDT Pairs</div><div class="value" id="pairs">--</div></div>
+  <div class="card"><div class="label">Market Gainers</div><div class="value green" id="gainers">--</div></div>
+  <div class="card"><div class="label">Market Losers</div><div class="value red" id="losers">--</div></div>
+  <div class="card"><div class="label">Last Updated</div><div class="value" id="updated">--</div></div>
+</div>
+
+<h2>🔥 Top USDT Spot Coins</h2>
+<div class="tablebox">
+<table>
+<thead>
+<tr><th>Coin</th><th>Price (USDT)</th><th>24h Change</th><th>24h Volume (USDT)</th><th>Market</th></tr>
+</thead>
+<tbody id="coinlist">
+<tr><td colspan="5">Loading live market data...</td></tr>
+</tbody>
+</table>
+</div>
+
+<footer>
+Data from Binance public market API. Refreshes every 30 seconds.
+Market data only — not a buy/sell guarantee or financial advice.
+</footer>
+
+<script>
+const API="https://api.binance.com";
+async function loadMarket(){
+ const status=document.getElementById("status");
+ try{
+   status.textContent="Updating live data...";
+   const response=await fetch(API+"/api/v3/ticker/24hr");
+   if(!response.ok) throw new Error("Binance API error: "+response.status);
+   const data=await response.json();
+
+   const coins=data.filter(x=>x.symbol.endsWith("USDT") && Number(x.quoteVolume)>1000000);
+   coins.sort((a,b)=>Number(b.quoteVolume)-Number(a.quoteVolume));
+
+   const top=coins.slice(0,40);
+   document.getElementById("pairs").textContent=coins.length;
+   document.getElementById("gainers").textContent=coins.filter(x=>Number(x.priceChangePercent)>0).length;
+   document.getElementById("losers").textContent=coins.filter(x=>Number(x.priceChangePercent)<0).length;
+   document.getElementById("updated").textContent=new Date().toLocaleTimeString();
+
+   document.getElementById("coinlist").innerHTML=top.map(x=>{
+     const change=Number(x.priceChangePercent);
+     const cls=change>=0?"green":"red";
+     const market=change>=2?"Strong Up":change>0?"Up":change<=-2?"Strong Down":"Down";
+     return `<tr>
+       <td><b>${x.symbol}</b></td>
+       <td>${Number(x.lastPrice).toPrecision(7)}</td>
+       <td class="${cls}">${change.toFixed(2)}%</td>
+       <td>${(Number(x.quoteVolume)/1000000).toFixed(2)}M</td>
+       <td class="${cls}">${market}</td>
+     </tr>`;
+   }).join("");
+   status.textContent="🟢 Binance Connected";
+ }catch(error){
+   status.textContent="🔴 Connection error";
+   document.getElementById("coinlist").innerHTML=
+   <tr><td colspan="5">Data load nahi hua. Internet/API check karein. ${error.message}</td></tr>;
+ }
+}
+loadMarket();
+setInterval(loadMarket,30000);
+</script>
+</body>
+</html>
