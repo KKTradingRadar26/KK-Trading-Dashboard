@@ -3,7 +3,7 @@ import json, time, urllib.request, urllib.error, urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
-BASE = "https://api.binance.com"
+BASE = "https://data-api.binance.vision"
 TG = "https://api.telegram.org/bot{}"
 TIMEFRAME = "5m"
 TOP_PAIRS = 80
