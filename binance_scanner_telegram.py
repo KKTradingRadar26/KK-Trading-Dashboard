@@ -1,5 +1,5 @@
 """Binance USDT Spot scanner with Telegram reports. Public market data only; no trading."""
-import json, time, urllib.request, urllib.error, urllib.parse
+import json, time, urllib.request, urllib, urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
