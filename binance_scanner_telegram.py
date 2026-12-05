@@ -38,7 +38,7 @@ def rsi(closes, period=14):
 def analyze(symbol):
     try:
         rows = api_get('/api/v3/klines', {'symbol': symbol, 'interval': TIMEFRAME, 'limit': 60})
-        candles = rows[:-1]  # closed candles only
+        candles = rows[:1]  # closed candles only
         if len(candles) < 30: return None
         highs = [float(x[2]) for x in candles]
         lows = [float(x[3]) for x in candles]
